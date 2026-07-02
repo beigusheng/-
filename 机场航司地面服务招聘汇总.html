@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  机场 & 航司地面服务全岗位招聘合集 —— 可视化单文件页面
+  ------------------------------------------------------------
+  特点：纯静态、无外部依赖、无 CDN、无水印、无弹窗
+  风格：国企民航蓝白简约商务风，自适应电脑 / 手机端
+  交互：大类卡片悬浮高亮 + 细分岗位折叠展开
+  使用：保存为 .html 文件，双击浏览器打开即可
+  ============================================================
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>机场 & 航司地面服务全岗位招聘合集</title>
+<style>
+  /* ============ 全局变量：民航蓝白商务配色 + 五色区分 ============ */
+  :root{
+    --c-primary:#003580;        /* 民航深蓝（主色） */
+    --c-primary-dark:#001f57;   /* 深蓝悬停 */
+    --c-bg:#f4f7fb;             /* 页面浅灰白底 */
+    --c-card:#ffffff;           /* 卡片白底 */
+    --c-text:#16263a;           /* 正文深蓝黑 */
+    --c-text-sub:#5a6b7d;       /* 次级灰蓝 */
+    --c-line:#e3e9f0;           /* 分割线 */
+    /* 五大板块分色 */
+    --c-cat1:#1565c0;  --c-cat1-bg:#eaf2fc;  /* 旅客服务 - 蓝 */
+    --c-cat2:#00838f;  --c-cat2-bg:#e4f3f4;  /* 航班运行 - 青 */
+    --c-cat3:#e65100;  --c-cat3-bg:#fdf0e6;  /* 行李运输 - 橙 */
+    --c-cat4:#5e35b1;  --c-cat4-bg:#f0ebfa;  /* 票务结算 - 紫 */
+    --c-cat5:#c62828;  --c-cat5-bg:#fbeaea;  /* 应急管理 - 红 */
+    --radius:14px;
+    --shadow:0 6px 22px rgba(0,40,100,.08);
+    --shadow-hover:0 14px 40px rgba(0,40,100,.16);
+  }
+
+  /* ============ 基础重置 ============ */
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Helvetica Neue",Arial,sans-serif;
+    background:var(--c-bg);
+    color:var(--c-text);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ============ 顶部导航标题区 ============ */
+  .header{
+    background:linear-gradient(135deg,var(--c-primary) 0%,#0a4fa0 55%,#0b5fb0 100%);
+    color:#fff;
+    padding:48px 20px 56px;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  /* 标题区底纹：简约航线/网格 */
+  .header::after{
+    content:"";
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+    background-size:40px 40px;
+    pointer-events:none;
+  }
+  .header-inner{position:relative;z-index:1;max-width:1180px;margin:0 auto;}
+  .header .logo-line{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:14px;letter-spacing:2px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.25);
+    padding:6px 18px;border-radius:30px;margin-bottom:18px;
+  }
+  .header h1{
+    font-size:clamp(24px,4.6vw,40px);
+    font-weight:800;letter-spacing:1px;
+    margin-bottom:12px;
+  }
+  .header .subtitle{
+    font-size:clamp(14px,2.4vw,18px);
+    opacity:.92;font-weight:400;
+  }
+  .header .subtitle b{font-weight:600;color:#ffd24d;}
+  /* 五体系速览徽章 */
+  .quick-tags{
+    margin-top:26px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+  }
+  .quick-tags a{
+    font-size:13px;color:#fff;text-decoration:none;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.3);
+    padding:7px 16px;border-radius:30px;
+    transition:background .2s;
+  }
+  .quick-tags a:hover{background:rgba(255,255,255,.28);}
+
+  /* ============ 主体容器 ============ */
+  .container{max-width:1180px;margin:0 auto;padding:36px 18px 10px;}
+
+  /* ============ 五大板块卡片 ============ */
+  .category{
+    background:var(--c-card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    margin-bottom:34px;
+    overflow:hidden;
+    border-top:5px solid var(--cat-color);
+    transition:transform .28s ease, box-shadow .28s ease;
+  }
+  .category:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);}
+  /* 五色分别注入 --cat-color / --cat-bg */
+  .cat-1{--cat-color:var(--c-cat1);--cat-bg:var(--c-cat1-bg);}
+  .cat-2{--cat-color:var(--c-cat2);--cat-bg:var(--c-cat2-bg);}
+  .cat-3{--cat-color:var(--c-cat3);--cat-bg:var(--c-cat3-bg);}
+  .cat-4{--cat-color:var(--c-cat4);--cat-bg:var(--c-cat4-bg);}
+  .cat-5{--cat-color:var(--c-cat5);--cat-bg:var(--c-cat5-bg);}
+
+  /* 板块标题条 */
+  .cat-head{
+    display:flex;align-items:center;gap:16px;
+    padding:22px 26px;
+    background:var(--cat-bg);
+    border-bottom:1px solid var(--c-line);
+  }
+  .cat-icon{
+    flex:0 0 auto;width:52px;height:52px;border-radius:12px;
+    background:var(--cat-color);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 12px rgba(0,0,0,.12);
+  }
+  .cat-icon svg{width:28px;height:28px;}
+  .cat-title-wrap{flex:1;min-width:0;}
+  .cat-title{
+    font-size:20px;font-weight:700;color:var(--cat-color);
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  }
+  .cat-title .num{
+    font-size:13px;font-weight:700;color:#fff;
+    background:var(--cat-color);padding:2px 10px;border-radius:20px;
+  }
+  .cat-desc{font-size:13px;color:var(--c-text-sub);margin-top:4px;}
+
+  /* 岗位网格 */
+  .posts{padding:22px 26px 26px;}
+  .post{
+    border:1px solid var(--c-line);
+    border-radius:10px;
+    margin-bottom:14px;
+    background:#fff;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  .post:last-child{margin-bottom:0;}
+  .post:hover{border-color:var(--cat-color);}
+  /* 岗位标题（可点击折叠） */
+  .post-head{
+    display:flex;align-items:center;gap:12px;
+    padding:15px 18px;cursor:pointer;user-select:none;
+  }
+  .post-head .dot{
+    width:10px;height:10px;border-radius:50%;
+    background:var(--cat-color);flex:0 0 auto;
+    box-shadow:0 0 0 4px var(--cat-bg);
+  }
+  .post-head .name{font-size:16px;font-weight:600;color:var(--c-text);flex:1;}
+  .post-head .summary{font-size:12px;color:var(--c-text-sub);}
+  .post-head .arrow{
+    width:22px;height:22px;flex:0 0 auto;
+    transition:transform .3s;color:var(--cat-color);
+  }
+  .post.open .post-head .arrow{transform:rotate(180deg);}
+
+  /* 岗位详情（折叠内容） */
+  .post-body{
+    max-height:0;overflow:hidden;
+    transition:max-height .35s ease;
+  }
+  .post.open .post-body{max-height:2600px;}
+
+  .post-inner{padding:4px 18px 20px;}
+  /* 岗位职责块 */
+  .duty{
+    background:var(--cat-bg);
+    border-left:3px solid var(--cat-color);
+    border-radius:0 8px 8px 0;
+    padding:14px 16px;margin-bottom:16px;
+  }
+  .duty h4{font-size:14px;color:var(--cat-color);margin-bottom:8px;}
+  .duty p{font-size:13.5px;color:var(--c-text);}
+  .duty ul{margin:8px 0 0 18px;font-size:13.5px;}
+  .duty li{margin-bottom:5px;}
+
+  /* 拓展信息栏：6 宫格 */
+  .ext-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+  }
+  .ext-item{
+    border:1px solid var(--c-line);
+    border-radius:8px;
+    padding:13px 15px;
+    background:#fafbfd;
+  }
+  .ext-item h5{
+    font-size:13px;color:var(--cat-color);
+    display:flex;align-items:center;gap:7px;margin-bottom:7px;
+  }
+  .ext-item h5 svg{width:15px;height:15px;}
+  .ext-item p{font-size:12.5px;color:var(--c-text-sub);line-height:1.65;}
+  .ext-item .tag{
+    display:inline-block;font-size:11px;
+    background:var(--cat-bg);color:var(--cat-color);
+    padding:2px 8px;border-radius:10px;margin:2px 4px 2px 0;
+  }
+
+  /* ============ 底部咨询 / 报名栏 ============ */
+  .footer{
+    background:var(--c-primary);
+    color:#fff;
+    margin-top:30px;
+    padding:44px 20px 30px;
+  }
+  .footer-inner{max-width:1180px;margin:0 auto;}
+  .footer-cta{
+    display:flex;flex-wrap:wrap;gap:18px;align-items:stretch;
+    justify-content:space-between;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:var(--radius);
+    padding:26px;
+  }
+  .cta-block{flex:1 1 280px;}
+  .cta-block h3{
+    font-size:18px;margin-bottom:10px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .cta-block h3 svg{width:20px;height:20px;color:#ffd24d;}
+  .cta-block p{font-size:13.5px;opacity:.92;line-height:1.8;}
+  .cta-block .big{
+    font-size:22px;font-weight:700;color:#ffd24d;letter-spacing:1px;
+  }
+  .cta-tip{
+    margin-top:18px;font-size:12.5px;opacity:.8;text-align:center;
+    border-top:1px solid rgba(255,255,255,.15);padding-top:16px;
+  }
+
+  /* ============ 响应式：手机端 ============ */
+  @media (max-width:760px){
+    .header{padding:36px 16px 42px;}
+    .cat-head{padding:18px 18px;gap:12px;}
+    .cat-icon{width:44px;height:44px;}
+    .cat-icon svg{width:24px;height:24px;}
+    .cat-title{font-size:17px;}
+    .posts{padding:16px;}
+    .ext-grid{grid-template-columns:1fr;}
+    .post-head .summary{display:none;}
+    .footer-cta{flex-direction:column;}
+  }
+  @media (max-width:420px){
+    .header h1{font-size:22px;}
+    .cat-title .num{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ====================== 顶部导航标题区 ====================== -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo-line">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+      民航地面服务人才招募
+    </div>
+    <h1>机场 &amp; 航司地面服务全岗位招聘合集</h1>
+    <p class="subtitle">五大岗位体系总览 · <b>旅客服务 / 航班运行 / 行李运输 / 票务结算 / 应急管理</b></p>
+    <nav class="quick-tags">
+      <a href="#cat1">① 旅客服务类</a>
+      <a href="#cat2">② 航班运行保障类</a>
+      <a href="#cat3">③ 行李运输保障类</a>
+      <a href="#cat4">④ 票务与结算类</a>
+      <a href="#cat5">⑤ 应急与管理保障类</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ====================== 主体：五大板块 ====================== -->
+<main class="container">
+
+  <!-- ========== ① 旅客服务类 ========== -->
+  <section class="category cat-1" id="cat1">
+    <div class="cat-head">
+      <div class="cat-icon">
+        <!-- 旅客/服务图标 -->
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      </div>
+      <div class="cat-title-wrap">
+        <div class="cat-title"><span class="num">01</span>旅客服务类</div>
+        <div class="cat-desc">面向旅客的一线服务窗口，是机场服务形象的第一名片</div>
+      </div>
+    </div>
+    <div class="posts">
+
+      <!-- 值机岗 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">值机岗</span>
+          <span class="summary">办理登机手续 · 行李托运 · 座位分配</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>核对旅客证件与票务信息，办理乘机登记手续，发放登机牌；</li>
+              <li>办理行李托运，执行行李称重、尺寸核验与违禁品提示；</li>
+              <li>根据舱位与会员等级为旅客分配座位，处理座位变更需求；</li>
+              <li>引导旅客前往安检与登机口，解答乘机流程咨询；</li>
+              <li>协助不正常航班（延误/取消）旅客的改签与安置工作。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>大专及以上学历；普通话标准，英语口语能进行基础沟通；形象气质佳，男170cm/女160cm以上；无色盲色弱。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>航站楼值机柜台区域，室内空调环境，需长时间站立；直接面向旅客，服务强度较大。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 5000-8000 元；缴纳五险一金；提供住宿/餐补、年终奖、带薪年假、节日福利、定期体检。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>值机员 → 值机班长 → 值机主管 → 客运部门经理；可横向转岗至贵宾/登机口岗位。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>轮班制，覆盖早班/中班/夜班，按航班时刻排班，月休约 8-10 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>需通过民航安检背景审查；入职前需完成民航客运员岗位培训并取得合格证；面试着正装。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 问询岗 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">问询岗</span>
+          <span class="summary">旅客咨询 · 流程引导 · 信息播报</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>在航站楼问询柜台/流动点位解答旅客关于航班、登机口、行李、交通等咨询；</li>
+              <li>提供引导服务，协助旅客快速完成值机、安检、登机流程；</li>
+              <li>处理旅客投诉与建议，及时记录并转交相关部门；</li>
+              <li>协助发布航班动态广播信息，维护问询区域秩序。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>大专及以上；普通话二级甲等以上，英语日常交流流利；亲和力强，应变与沟通能力突出。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>航站楼公共区域，人流量大，需较强服务耐心；室内环境，部分岗位需站立或走动。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 4500-7000 元；五险一金、餐补、交通补贴、年终奖、节日福利齐全。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>问询员 → 问询领班 → 旅客服务主管；可向贵宾服务、培训管理方向发展。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>三班轮换，覆盖全天运营时段，高峰期需加班，月休约 8 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>面试含情景模拟与英语口语测试；需具备良好情绪管理能力；有客服/导游经验者优先。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 登机口岗 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">登机口岗</span>
+          <span class="summary">登机查验 · 引导登机 · 关键节点保障</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>核对旅客登机牌与证件，查验登机口与航班信息一致性；</li>
+              <li>组织旅客有序登机，维持登机口秩序，引导特殊旅客优先登机；</li>
+              <li>与机组、配载保持沟通，确认登机人数与舱单一致后关闭航班；</li>
+              <li>处理延误、超售等不正常航班的旅客安抚与安置。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>大专及以上；普通话标准，英语能进行登机广播；责任心强，具备基础应急处置意识。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>航站楼各登机口区域，需在航班起降前后高频作业，节奏紧凑。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 5000-7500 元；五险一金、航班补贴、夜班补贴、年终奖。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>登机口服务员 → 登机口班长 → 客运调度主管；可转岗配载或现场指挥。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>按航班动态排班，含早班与夜航保障，月休约 8-10 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>需通过民航安全背景审查；对数字与人数核对敏感，严谨细致者优先。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 贵宾岗 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">贵宾岗</span>
+          <span class="summary">VIP/两舱旅客接待 · 专属服务保障</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>负责头等舱/公务舱及 VIP 旅客的接待、值机与引导全流程服务；</li>
+              <li>管理贵宾休息室，提供餐饮、报刊、商务等专属服务；</li>
+              <li>安排专车送机、专属安检通道等个性化保障；</li>
+              <li>建立并维护高端客户关系，收集服务反馈并持续优化。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>大专及以上，航空服务/酒店管理专业优先；形象气质佳，男175cm/女165cm以上；英语口语流利，有第二外语能力加分。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>贵宾休息室与专属服务通道，环境整洁舒适，对服务细节与礼仪要求极高。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 6000-10000 元；五险一金、高端服务绩效、节日福利、年度旅游。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>贵宾服务员 → 贵宾主管 → 贵宾中心经理；可向客户关系管理、高端营销发展。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>轮班制，覆盖早晚航班高峰，月休约 8 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>面试含礼仪展示与英语对话；有高端酒店/航空服务经验者优先；需通过形象与气质评审。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 特殊旅客岗 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">特殊旅客岗</span>
+          <span class="summary">老幼病残孕 · 无陪儿童 · 轮椅旅客保障</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>为无陪儿童、老人、孕妇、轮椅旅客、病残旅客提供全程陪护服务；</li>
+              <li>办理特殊旅客申请登记，与机组交接保障信息；</li>
+              <li>提供登机/到达/中转全流程专人引导，确保旅客安全送达；</li>
+              <li>记录服务台账，处理特殊旅客突发状况与家属沟通。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>大专及以上；富有爱心与耐心，具备基础急救知识；沟通细致，抗压能力较好。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>航站楼全区域流动作业，需陪同旅客穿梭各功能区，体力与细心并重。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 4800-7000 元；五险一金、特服补贴、年终奖、节日福利。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>特服员 → 特服班长 → 旅客服务主管；可向服务质量管理、培训方向发展。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>按航班排班，覆盖全天，月休约 8-10 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>有护理、社工、幼教背景者优先；面试含情景应对考核；需通过急救基础培训。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== ② 航班运行保障类 ========== -->
+  <section class="category cat-2" id="cat2">
+    <div class="cat-head">
+      <div class="cat-icon">
+        <!-- 飞机/运行图标 -->
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.18 9l1.41-1.41L8.41 4.41 7 5.82 10.18 9zm-1.7 4.76l4-4-1.41-1.41-4 4 1.41 1.41zM21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+      </div>
+      <div class="cat-title-wrap">
+        <div class="cat-title"><span class="num">02</span>航班运行保障类</div>
+        <div class="cat-desc">保障航班安全准点起降的核心运行力量</div>
+      </div>
+    </div>
+    <div class="posts">
+
+      <!-- 配载平衡 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">配载平衡岗</span>
+          <span class="summary">载重计算 · 重心平衡 · 舱单制作</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>根据旅客、行李、货物、邮件数据计算航班载重，制作载重平衡舱单；</li>
+              <li>确定旅客座位分布与货舱装载方案，确保飞机重心处于安全范围；</li>
+              <li>与值机、货运、机组实时对接载量数据，传递最终舱单；</li>
+              <li>处理航班临时加减客货、机型更换等载重调整。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>大专及以上，理工科/民航运输专业优先；数字敏感，逻辑严密；能熟练操作配载平衡系统。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>航站楼配载控制室，室内办公环境，需高度专注，航班密集时段工作压力大。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 6000-9000 元；五险一金、技术岗位津贴、年终奖、夜班补贴。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>配载员 → 配载平衡工程师 → 运行控制主管 → 运行控制中心经理。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>24 小时轮班制，含夜班，月休约 8 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>需取得民航配载平衡岗位资格证；入职有较长时间的系统培训与考核；面试含数字逻辑测试。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 机坪运行指挥 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">机坪运行指挥岗</span>
+          <span class="summary">机位分配 · 车辆调度 · 运行协调</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>指挥航空器机位分配与推出/滑行引导，保障机坪运行秩序；</li>
+              <li>调度机坪特种车辆（牵引、客梯、摆渡、加油车等）协同作业；</li>
+              <li>监控机坪运行安全，处置违规与突发事件；</li>
+              <li>与塔台、签派、地服各保障单位保持信息联动。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>本科及以上，空中交通管理/交通运输/民航运行专业优先；普通话标准，反应迅速；持有 C1 及以上驾照优先。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>机坪塔台或现场指挥车位，户外与高空作业结合，受天气影响较大。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 8000-15000 元；五险一金、机坪岗位津贴、高温/严寒补贴、年终奖。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>机坪指挥员 → 机坪运行班长 → 机坪运行主管 → 机坪运行经理。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>24 小时四班三运转，含夜班与节假日值班，月休约 8 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>需通过机坪驾驶资格与指挥资格培训；视力与听力体检严格；安全责任意识是核心考察点。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 廊桥保障 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">廊桥保障岗</span>
+          <span class="summary">廊桥对接 · 操控维护 · 安全靠接</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>操作旅客登机廊桥与航空器舱门精准对接与撤离；</li>
+              <li>对接前核查机型、舱门高度与停机位，确保靠接安全；</li>
+              <li>日常巡检廊桥设备，配合维保排除故障；</li>
+              <li>记录靠接数据，异常情况及时上报并启动应急流程。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>大专及以上，机电/自动化相关专业优先；手脚协调、空间判断能力强；能适应高空作业。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>航站楼廊桥操作位，需登高与户外作业，受机型与天气影响。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 5500-8500 元；五险一金、高空作业补贴、设备操作津贴、年终奖。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>廊桥操作员 → 廊桥班长 → 廊桥主管；可向设备维保、机坪保障方向延伸。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>轮班制，覆盖航班运行全时段，月休约 8-10 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>需通过廊桥操作资格培训与考核；面试含实操模拟；恐高者不适合本岗位。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 航班信息岗 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">航班信息岗</span>
+          <span class="summary">动态采集 · 系统维护 · 信息发布</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>采集、核对并录入航班计划、动态、延误等运行信息至信息系统；</li>
+              <li>维护航班显示系统（FIDS）数据准确性，保障候机楼屏显与广播一致；</li>
+              <li>对接空管、航司、地服各单位，及时发布航班变更通知；</li>
+              <li>统计分析航班运行数据，为运行决策提供支持。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>大专及以上，计算机/信息管理/民航运输专业优先；熟练办公软件与信息系统，数据敏感。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>运行信息中心/控制室，室内办公，多屏作业，需长时间专注核对数据。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 5500-8000 元；五险一金、信息岗位津贴、年终奖、节日福利。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>航班信息员 → 信息班长 → 运行信息主管；可向运行数据分析、系统管理发展。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>轮班制，覆盖全天运行，月休约 8-10 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>面试含信息录入与数据处理测试；对细节准确性要求极高；有信息系统操作经验者优先。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== ③ 行李运输保障类 ========== -->
+  <section class="category cat-3" id="cat3">
+    <div class="cat-head">
+      <div class="cat-icon">
+        <!-- 行李箱图标 -->
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 18h-2v-7h2v7zm4 0h-2v-7h2v7zm4 0h-2v-7h2v7zM9.5 6h5V4.5h-5V6zM18 6.5h-2.5V4.5A1.5 1.5 0 0 0 14 3h-4a1.5 1.5 0 0 0-1.5 1.5v2H6a2 2 0 0 0-2 2V20a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2z"/></svg>
+      </div>
+      <div class="cat-title-wrap">
+        <div class="cat-title"><span class="num">03</span>行李运输保障类</div>
+        <div class="cat-desc">保障旅客行李安全、准时送达的幕后力量</div>
+      </div>
+    </div>
+    <div class="posts">
+
+      <!-- 行李分拣装卸 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">行李分拣装卸岗</span>
+          <span class="summary">分拣识别 · 装机卸机 · 转运保障</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>依据行李条码与航班信息进行分拣，确保行李准确对应目的航班；</li>
+              <li>按装载规范将行李装入集装器或散舱，确保配载与安全；</li>
+              <li>到达航班行李卸机后转运至提取转盘，保障旅客及时提取；</li>
+              <li>核对行李件数与舱单，异常行李及时上报处理。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>大专及以上，物流/航空运输相关专业优先；身体健康，体力较好；能识别行李条码，责任心强；持 C1 驾照优先。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>行李分拣厅与机坪货舱，户外与半户外作业，噪声较大，需弯腰搬抬。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 5000-8000 元；五险一金、体力岗位津贴、夜班/高温补贴、年终奖。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>分拣装卸员 → 行李班长 → 行李主管；可向行李查询、货运操作发展。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>24 小时轮班，夜班较多，月休约 8 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>需通过机坪通行与行李系统操作培训；体能测试为必考项；有装卸/物流经验者优先。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 行李查询 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">行李查询岗</span>
+          <span class="summary">行李追踪 · 异常处理 · 旅客赔付</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>受理旅客行李遗失、破损、延误投诉，录入行李查询系统；</li>
+              <li>通过全球行李追踪系统（WorldTracer）查找并追踪异常行李；</li>
+              <li>协调航司与机场送达旅客行李，办理临时生活补助与赔付；</li>
+              <li>统计分析行李差错数据，提出流程改进建议。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>大专及以上；英语读写能力较好（需操作英文系统）；沟通与抗压能力强。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>行李提取厅查询柜台，直面焦急旅客，情绪处理要求高。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 5500-8500 元；五险一金、外语岗位津贴、年终奖、节日福利。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>行李查询员 → 行李查询班长 → 行李服务主管；可向客运服务、理赔管理发展。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>轮班制，覆盖航班到达高峰，月休约 8 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>面试含英文系统操作与情景应对；需学习 WorldTracer 系统；耐心与同理心是关键。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 行李打包 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">行李打包岗</span>
+          <span class="summary">行李加固 · 收费打包 · 安全提示</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>为旅客提供行李缠绕打包服务，确保行李符合托运规范；</li>
+              <li>检查行李外装完好性，提示违禁品与超规行李；</li>
+              <li>按收费标准办理打包服务并开具凭证；</li>
+              <li>维护打包设备与耗材，保持服务区域整洁。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>大专及以上，航空服务/物流管理专业优先；手脚麻利，服务意识强；能熟练操作打包设备。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>航站楼行李打包服务点，人流量大，需长时间站立作业。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 4500-6500 元；五险一金、服务绩效、年终奖、节日福利。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>打包服务员 → 打包班长 → 行李服务主管；可向行李查询、客运服务延伸。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>轮班制，覆盖航班高峰，月休约 8-10 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>入职门槛适中，注重服务态度与效率；有零售/服务经验者优先。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== ④ 票务与结算类 ========== -->
+  <section class="category cat-4" id="cat4">
+    <div class="cat-head">
+      <div class="cat-icon">
+        <!-- 票据/结算图标 -->
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm6 12H6v-1c0-2 4-3 6-3s6 1 6 3v1z"/></svg>
+      </div>
+      <div class="cat-title-wrap">
+        <div class="cat-title"><span class="num">04</span>票务与结算类</div>
+        <div class="cat-desc">机票销售与票款结算的财务服务支撑</div>
+      </div>
+    </div>
+    <div class="posts">
+
+      <!-- 机场票务 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">机场票务岗</span>
+          <span class="summary">机票销售 · 退改签 · 行程咨询</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>在机场售票柜台为旅客办理机票查询、预订、出票服务；</li>
+              <li>办理机票退票、改签、签转业务，核算相关费用；</li>
+              <li>提供航线、舱位、行李政策等行程咨询；</li>
+              <li>维护票务系统数据，处理支付与发票开具。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>大专及以上；熟悉民航票务系统（如 ETERM）；英语基础良好；细心严谨，服务意识强。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>航站楼售票柜台，室内办公环境，需长时间操作电脑并接待旅客。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 5500-8500 元；五险一金、销售绩效提成、年终奖、节日福利。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>票务员 → 票务主管 → 票务结算经理；可向收益管理、航线规划发展。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>轮班制，覆盖航班运营时段，月休约 8-10 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>需取得民航票务岗位资格证；面试含票务系统操作与费用计算测试；财务敏感度优先。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 结算审核 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">结算审核岗</span>
+          <span class="summary">票款结算 · 账务审核 · 数据对账</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>汇总各渠道销售票款，与航司、代理、银行进行结算对账；</li>
+              <li>审核机票销售数据、退改签费用的准确性与合规性；</li>
+              <li>编制结算报表，处理账务差异与异常款项；</li>
+              <li>配合财务部门完成月度、季度、年度结算与归档。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>本科及以上，财务/会计/审计专业优先；熟练 Excel 与财务系统；对数字与合规高度敏感。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>财务结算办公室，室内办公，环境安静，需长时间处理数据与报表。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 7000-11000 元；五险一金、财务岗位津贴、年终奖、职称补贴。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>结算审核员 → 结算主管 → 财务结算经理；可向财务分析、审计方向发展。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>以常白班为主，月末结账期需加班，月休约 8-10 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>有初级会计职称者优先；面试含数据核对与差错排查测试；诚信记录是硬性要求。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== ⑤ 应急与管理保障类 ========== -->
+  <section class="category cat-5" id="cat5">
+    <div class="cat-head">
+      <div class="cat-icon">
+        <!-- 应急/管理图标 -->
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L1 21h22L12 2zm0 4l7.5 13h-15L12 6zm-1 5v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
+      </div>
+      <div class="cat-title-wrap">
+        <div class="cat-title"><span class="num">05</span>应急与管理保障类</div>
+        <div class="cat-desc">守护运行安全底线与服务品质的管理中枢</div>
+      </div>
+    </div>
+    <div class="posts">
+
+      <!-- 应急处置 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">应急处置岗</span>
+          <span class="summary">预案启动 · 突发响应 · 现场救援</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>制定并完善机场突发事件应急预案，组织应急演练；</li>
+              <li>突发事件（航空器故障、非法干扰、极端天气等）发生时启动响应并现场指挥；</li>
+              <li>协调公安、消防、医疗、航司等多方救援力量；</li>
+              <li>事件后组织复盘评估，修订预案并形成报告。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>本科及以上，安全工程/应急管理专业优先；具备较强决策与协调能力；有军警/消防/急救背景加分。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>应急指挥中心与现场，高压环境，需 24 小时待命，突发事件时高强度作业。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 8000-13000 元；五险一金、应急岗位津贴、值班补贴、高危岗位补助、年终奖。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>应急专员 → 应急主管 → 应急管理经理 → 运行安全总监。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>24 小时值班 + 随时待命，月休约 8 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>需通过民航应急救援岗位资格培训；心理素质与抗压能力是核心考察；面试含应急情景推演。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 现场管理 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">现场管理岗</span>
+          <span class="summary">运行统筹 · 资源调度 · 现场监管</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>统筹航站楼与机坪现场运行，协调各保障单位作业节奏；</li>
+              <li>调度值机柜台、登机口、机位等运行资源；</li>
+              <li>巡视现场服务与运行规范，纠正违规与隐患；</li>
+              <li>处理不正常航班现场处置，保障运行平稳有序。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>本科及以上，民航运输/管理类专业优先；3 年以上地服经验；组织协调与判断能力强。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>航站楼与机坪现场流动管理，户外作业较多，需应对多线程突发事务。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 8000-12000 元；五险一金、管理岗位津贴、年终奖、节日福利。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>现场管理员 → 现场管理主管 → 运行管理经理 → 运行副总经理。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>轮班制，覆盖运行高峰与夜航，月休约 8 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>需熟悉机场运行全流程；有 AOC/TOC 工作经验者优先；面试含现场调度情景考核。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- 服务质量管控 -->
+      <div class="post">
+        <div class="post-head" onclick="togglePost(this)">
+          <span class="dot"></span>
+          <span class="name">服务质量管控岗</span>
+          <span class="summary">标准制定 · 监督检查 · 持续改进</span>
+          <svg class="arrow" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+        </div>
+        <div class="post-body"><div class="post-inner">
+          <div class="duty">
+            <h4>岗位职责</h4>
+            <ul>
+              <li>制定旅客服务质量标准与考核指标体系；</li>
+              <li>开展现场服务监督检查、神秘客测评与满意度调研；</li>
+              <li>分析投诉数据与服务短板，推动整改闭环；</li>
+              <li>组织服务质量培训与评优，持续提升服务水准。</li>
+            </ul>
+          </div>
+          <div class="ext-grid">
+            <div class="ext-item"><h5>任职要求</h5><p>本科及以上，质量管理/民航服务专业优先；具备数据分析与体系建设能力；原则性强。</p></div>
+            <div class="ext-item"><h5>工作环境</h5><p>办公室与现场检查结合，需频繁深入一线抽查，兼顾数据与实地。</p></div>
+            <div class="ext-item"><h5>薪酬福利</h5><p>综合月薪 7500-11500 元；五险一金、质量岗位津贴、年终奖、职称补贴。</p></div>
+            <div class="ext-item"><h5>晋升路线</h5><p>服务质量专员 → 服务质量主管 → 服务管理经理 → 服务总监。</p></div>
+            <div class="ext-item"><h5>工作班次</h5><p>常白班为主，检查与调研期间需覆盖航班高峰，月休约 8-10 天。</p></div>
+            <div class="ext-item"><h5>报考注意</h5><p>有 ISO 质量管理体系或民航 ASQ 评审计经验者优先；面试含数据分析与服务案例复盘。</p></div>
+          </div>
+        </div></div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ====================== 底部咨询 / 报名栏 ====================== -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-cta">
+      <div class="cta-block">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+          招聘咨询电话
+        </h3>
+        <p>如您对上述岗位有意向，欢迎联系：<br>
+          <span class="big">198 2381 9047</span>（曾老师）<br>
+          咨询时间：工作日 09:00 - 17:30<br>
+          现场咨询：重庆市渝北区机场东一路18号临空科创大厦四楼 重庆机场培训学院</p>
+      </div>
+      <div class="cta-block">
+        <h3>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
+          培训报名提示
+        </h3>
+        <p>报名材料：身份证、学历证书、无犯罪记录证明、体检报告、近期免冠彩照 2 张。<br>
+          报名方式：现场报名，名额有限，招满即止。</p>
+      </div>
+    </div>
+    <p class="cta-tip">
+      本页面用于机场培训机构招聘宣传展示，岗位信息以实际招聘公告为准 · 民航地面服务人才培养基地
+    </p>
+  </div>
+</footer>
+
+<!-- ====================== 交互脚本：折叠展开 ====================== -->
+<script>
+  /**
+   * 切换岗位详情折叠/展开
+   * @param {HTMLElement} headEl 被点击的 .post-head 元素
+   */
+  function togglePost(headEl){
+    var post = headEl.parentElement;          // 当前岗位 .post 容器
+    var isOpen = post.classList.contains('open');
+
+    // 当前页所有岗位：仅控制自身展开/收起（支持同板块多开，体验更自由）
+    if(isOpen){
+      post.classList.remove('open');
+    }else{
+      post.classList.add('open');
+    }
+  }
+
+  /**
+   * 页面加载后：默认展开每个板块的第一个岗位，便于首屏预览
+   */
+  window.addEventListener('DOMContentLoaded', function(){
+    var sections = document.querySelectorAll('.category');
+    sections.forEach(function(sec){
+      var firstPost = sec.querySelector('.post');
+      if(firstPost){ firstPost.classList.add('open'); }
+    });
+  });
+</script>
+
+</body>
+</html>
